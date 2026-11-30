@@ -92,7 +92,7 @@ function spin(){
   const hit=pool[randomIndex(pool.length)],step=360/w.items.length;
   const target=(360-w.items.indexOf(hit)*step)%360;
   const start=angle,distance=360*5+((target-start)%360+360)%360;
-  busy=true;document.querySelectorAll('header button,nav button,.panel button,#unique,#spin').forEach(x=>x.disabled=true);
+  busy=true;document.querySelectorAll('header button,nav button,#optionInput,.panel button,#unique,#spin').forEach(x=>x.disabled=true);
   $('result').dataset.selected='false';
   $('result').textContent='转动中…';$('spinText').textContent='转动中';
   try{const Audio=window.AudioContext||window.webkitAudioContext;if(state.sound&&Audio){audio ||= new Audio();audio.resume().catch(()=>{});}}catch{}
@@ -110,7 +110,7 @@ function spin(){
     needle.style.transform='rotate('+(-18*Math.max(0,1-(now-lastTick)/85))+'deg)';
     if(p<1){requestAnimationFrame(frame);return;}
     angle=target;needle.style.transform='';w.last=hit.id;if(w.unique)w.used.push(hit.id);
-    busy=false;document.querySelectorAll('header button,nav button,.panel button,#unique,#spin').forEach(x=>x.disabled=false);
+    busy=false;document.querySelectorAll('header button,nav button,#optionInput,.panel button,#unique,#spin').forEach(x=>x.disabled=false);
     save();render();if(state.haptic&&navigator.vibrate)navigator.vibrate(24);
   }
   requestAnimationFrame(frame);
@@ -129,19 +129,17 @@ function field(form,caption,tag,value){
   if(tag==='input')node.type='text';node.value=value;form.append(label,node);return node;
 }
 function edit(mode){
-  const w=active();openSheet({add:'添加选项',new:'新建转盘',edit:'编辑转盘'}[mode]);
+  const w=active();openSheet({new:'新建转盘',edit:'编辑转盘'}[mode]);
   const form=document.createElement('form');body.append(form);
-  const title=mode==='add'?null:field(form,'转盘名称','input',mode==='edit'?w.name:'');
-  if(title)title.required=true;
+  const title=field(form,'转盘名称','input',mode==='edit'?w.name:'');
+  title.required=true;
   const area=field(form,mode==='edit'?'选项 · 每行一项，删除整行即可移除':'选项 · 可粘贴多行','textarea',mode==='edit'?w.items.map(o=>o.name).join('\n'):'');
   area.placeholder='每行输入一个选项';const error=el('div','error','');error.setAttribute('role','alert');
-  const submit=el('button','save',mode==='add'?'添加':'保存');form.append(error,submit);
+  const submit=el('button','save','保存');form.append(error,submit);
   form.onsubmit=e=>{e.preventDefault();
-    const name=title?.value.trim(),names=area.value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
-    if(title&&!name){error.textContent='请输入转盘名称';return;}
-    if(mode==='add'&&!names.length){error.textContent='请输入至少一个选项';return;}
+    const name=title.value.trim(),names=area.value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
+    if(!name){error.textContent='请输入转盘名称';return;}
     if(mode==='new'){const v=makeWheel(name,names);state.wheels.push(v);state.active=v.id;}
-    if(mode==='add')w.items.push(...makeItems(names));
     if(mode==='edit'){
       const prev=w.items.slice();w.name=name;w.items=names.map(s=>{const i=prev.findIndex(o=>o.name===s);return i<0?{id:uid(),name:s}:prev.splice(i,1)[0];});
       const valid=new Set(w.items.map(o=>o.id));w.used=w.used.filter(id=>valid.has(id));
@@ -149,7 +147,26 @@ function edit(mode){
     angle=0;save();closeSheet();render();
   };
 }
-$('add').onclick=()=>edit('add');$('newWheel').onclick=()=>edit('new');$('edit').onclick=()=>edit('edit');
+const optionInput=$('optionInput');
+$('addForm').onsubmit=event=>{
+  event.preventDefault();
+  if(busy)return;
+  const names=optionInput.value.split(/\r?\n/).map(line=>line.trim()).filter(Boolean);
+  if(names.length){
+    active().items.push(...makeItems(names));
+    save();
+    render();
+    optionInput.value='';
+  }
+  optionInput.focus();
+};
+optionInput.onkeydown=event=>{
+  if(event.key==='Enter'&&!event.shiftKey&&!event.isComposing&&event.keyCode!==229){
+    event.preventDefault();
+    $('add').click();
+  }
+};
+$('newWheel').onclick=()=>edit('new');$('edit').onclick=()=>edit('edit');
 $('settings').onclick=()=>{
   openSheet('设置');body.append(el('div','field','转盘主题'));
   const palette=el('div','themes','');body.append(palette);

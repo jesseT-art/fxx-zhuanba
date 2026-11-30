@@ -18,7 +18,10 @@
   <button class="spin" id="spin"><i aria-hidden="true">↻</i><span id="spinText">转一下</span></button>
 </section>
 <section class="panel"><div class="listHead"><h2>选项清单 <small id="count"></small></h2><button id="edit" class="tool">编辑</button></div>
-<ol id="options"></ol><button class="add" id="add">＋ 添加选项</button>
+<form id="addForm" class="addRow">
+  <textarea id="optionInput" rows="1" aria-label="新选项" placeholder="输入一个选项" enterkeyhint="done"></textarea>
+  <button class="add" id="add" type="submit">添加</button>
+</form><ol id="options"></ol>
 <div class="rule"><div><label for="unique">不重复抽取</label><div id="ruleText" class="muted"></div></div><input id="unique" type="checkbox" role="switch"></div></section>
 </main>
 <dialog id="sheet" aria-labelledby="dialogTitle"><div class="dialogHead"><h2 id="dialogTitle"></h2><button class="close" aria-label="关闭">×</button></div><div id="dialogBody"></div></dialog>

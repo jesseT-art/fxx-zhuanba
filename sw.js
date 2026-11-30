@@ -1,4 +1,4 @@
-const cacheName='sisyphus-wheel-'+new URL(self.registration.scope).pathname+'-v2';
+const cacheName='sisyphus-wheel-'+new URL(self.registration.scope).pathname+'-v3';
 const assets=['./','./index.html','./style.css','./app.js','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',event=>event.waitUntil(caches.open(cacheName).then(c=>c.addAll(assets)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',event=>event.waitUntil((async()=>{
