@@ -61,7 +61,23 @@ function render(){
   $('options').replaceChildren(...w.items.map((o,i)=>{
     const li=el('li',w.unique&&w.used.includes(o.id)?'used':'','');
     const number=el('span','num',String(i+1).padStart(2,'0'));number.style.background=shades()[i%shades().length];
-    li.append(number,el('span','name',o.name));return li;
+    const remove=el('button','removeOption','');
+    remove.type='button';
+    remove.setAttribute('aria-label','删除选项：'+o.name);
+    remove.title='删除'+o.name;
+    remove.onclick=event=>{
+      if(busy)return;
+      w.items=w.items.filter(item=>item.id!==o.id);
+      w.used=w.used.filter(id=>id!==o.id);
+      if(w.last===o.id){w.last=null;angle=0;}
+      save();
+      render();
+      if(event.detail===0){
+        const buttons=$('options').querySelectorAll('.removeOption');
+        (buttons[Math.min(i,buttons.length-1)]||$('optionInput')).focus();
+      }
+    };
+    li.append(number,el('span','name',o.name),remove);return li;
   }));
   const left=w.items.filter(o=>!w.used.includes(o.id)).length;
   $('unique').checked=w.unique;
