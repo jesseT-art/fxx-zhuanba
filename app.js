@@ -3,7 +3,7 @@ const $ = id => document.getElementById(id);
 const themes = [
   ['鸢尾紫','#eee8fa','#c2a8e2','#71518e','#faf7ff','#d9c9ee','#f5d7e6'],
   ['蜜桃粉','#ffebe9','#f1b1b5','#964d64','#fff7f2','#ffd1bd','#f7d5e5'],
-  ['海盐蓝','#e8f0f8','#a8c7e5','#23548b','#f4f7fa','#f6d987','#c0dcd4'],
+  ['晴空靛','#e4e9fd','#b3c4fa','#485bc6','#f5f6ff','#a8b1ee','#d4c4f4'],
   ['青柚绿','#e9f3dd','#b5d28c','#4b713b','#fbfff5','#d9edb8','#f0e7ae'],
   ['杏子橙','#fff0db','#efbd88','#905624','#fffaf1','#ffddac','#f7c5b3'],
   ['薄荷青','#dff4ec','#8dcebe','#336f64','#f3fffb','#bde8d9','#cbe9ed'],
@@ -27,7 +27,7 @@ function save(){try{localStorage.setItem(key,JSON.stringify(state));}catch{$('ru
 const el=(type,cls,text)=>{const node=document.createElement(type);node.className=cls;node.textContent=text;return node;};
 let angle=0, busy=false, audio;
 const theme=()=>themes[state.theme]||themes[0];
-const shades=()=>[theme()[2],theme()[5],theme()[6],theme()[1]];
+const shades=()=>[theme()[2],theme()[5],theme()[6],theme()[1],theme()[5],theme()[2]];
 function applyTheme(){
   ['--light','--mid','--accent','--pale'].forEach((name,i)=>document.documentElement.style.setProperty(name,theme()[i+1]));
   document.querySelector('meta[name=theme-color]').content=theme()[1];
@@ -41,14 +41,14 @@ function draw(){
   items.forEach((o,i)=>{
     const middle=-Math.PI/2+i*step, start=middle-step/2;
     ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,r,start,start+step);ctx.closePath();
-    const fill=ctx.createRadialGradient(0,0,0,0,0,r);
-    fill.addColorStop(0,theme()[4]);fill.addColorStop(.8,colors[i%4]);fill.addColorStop(1,colors[i%4]);
-    ctx.fillStyle=fill;ctx.fill();ctx.lineWidth=2;ctx.strokeStyle='rgba(255,255,255,.85)';ctx.stroke();
-    ctx.save();ctx.rotate(middle+Math.PI/2);ctx.translate(0,-r*.68);
+    const fill=ctx.createLinearGradient(-r*.6,-r,r*.6,r);
+    fill.addColorStop(0,colors[i%colors.length]);fill.addColorStop(1,theme()[1]);
+    ctx.fillStyle=fill;ctx.fill();ctx.lineWidth=5;ctx.strokeStyle='rgba(255,255,255,.85)';ctx.stroke();
+    ctx.save();ctx.rotate(middle+Math.PI/2);ctx.translate(0,-r*.71);
     if(Math.sin(middle)>.01)ctx.rotate(Math.PI);
     const label=compact?String(i+1).padStart(2,'0'):o.name;
     const size=Math.min(compact?54:49,Math.max(4,step*r*.94/(compact?label.length*.65:Math.max(1,label.length))));
-    ctx.font='650 '+size+'px system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#3e3448';ctx.fillText(label,0,0);ctx.restore();
+    ctx.font='650 '+size+'px system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#243044';ctx.fillText(label,0,0);ctx.restore();
   });
 }
 function render(){
@@ -60,7 +60,7 @@ function render(){
   $('title').textContent=w.name;$('count').textContent=String(w.items.length).padStart(2,'0');
   $('options').replaceChildren(...w.items.map((o,i)=>{
     const li=el('li',w.unique&&w.used.includes(o.id)?'used':'','');
-    const number=el('span','num',String(i+1).padStart(2,'0'));number.style.background=shades()[i%4];
+    const number=el('span','num',String(i+1).padStart(2,'0'));number.style.background=shades()[i%shades().length];
     li.append(number,el('span','name',o.name));return li;
   }));
   const left=w.items.filter(o=>!w.used.includes(o.id)).length;
@@ -70,7 +70,7 @@ function render(){
   $('spin').disabled=!w.items.length;
   const last=w.items.find(o=>o.id===w.last);
   $('result').dataset.selected=String(Boolean(last));
-  $('result').textContent=last?'抽中 · '+last.name:w.items.length?'共 '+w.items.length+' 个选项，各占一格':'添加第一个选项，开始转动';
+  $('result').textContent=last?'抽中 · '+last.name:w.items.length?'共 '+w.items.length+' 个等概率选项':'添加第一个选项，开始转动';
   if(last)angle=(360-w.items.indexOf(last)*360/w.items.length)%360;
   $('wheel').style.transform='rotate('+angle+'deg)';draw();
 }
